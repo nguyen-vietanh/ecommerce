@@ -19,10 +19,11 @@ import lombok.experimental.FieldDefaults;
 @RequestMapping("/api/v1/register")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class RegistrationController {
+public class RegistrationController implements RegistrationApi {
 
     RegistrationService registrationService;
     
+    @Override
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public void register(@Valid @RequestBody UserDto userDto) {
