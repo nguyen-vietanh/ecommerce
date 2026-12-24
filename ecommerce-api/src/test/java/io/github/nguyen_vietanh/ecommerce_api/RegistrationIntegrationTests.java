@@ -2,16 +2,22 @@ package io.github.nguyen_vietanh.ecommerce_api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,10 +45,12 @@ import io.github.nguyen_vietanh.ecommerce_api.util.EmailVerificationTokenUtil;
 @AutoConfigureMockMvc // tell Spring Boot to create a MockMvc bean and put it into IoC container for DI
 @Testcontainers
 public class RegistrationIntegrationTests {
-    
+
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18-alpine"); // static: use the same container for all test
+    @Autowired
+    Clock clock;
 
     @Autowired
     MockMvc mockMvc;
@@ -88,7 +96,8 @@ public class RegistrationIntegrationTests {
             .send(eq("new@email.com"), eq("email-verification-1"), emailTemplateVariablesCaptor.capture());
         String emailVerificationUrl = (String) emailTemplateVariablesCaptor.getValue().get("EMAIL_VERIFICATION_URL");
         String rawEmailVerificationToken = emailVerificationUrl.split("token=")[1];
-        assertThat(EmailVerificationTokenUtil.hash(rawEmailVerificationToken)).isEqualTo(emailVerificationToken.getTokenHash());
+        assertThat(EmailVerificationTokenUtil.hash(rawEmailVerificationToken))
+            .isEqualTo(emailVerificationToken.getTokenHash());
     }
 
     @Test
@@ -127,5 +136,87 @@ public class RegistrationIntegrationTests {
         assertThat(userRepository.count()).isOne();
         assertThat(emailVerificationTokenRepository.count()).isZero();
         verify(emailService, after(500).never()).send(any(), any(), any());
+    }
+
+    @Test
+    void verifyEmail_verifiesUserAndDeletesTokens_whenTokenIsValid() throws Exception {
+        User savedUser = userRepository.save(User.builder()
+            .email("new@email.com")
+            .passwordHash(passwordEncoder.encode("raw-password"))
+            .build());
+        String tokenRaw = "raw-email-verification-token";
+        String tokenHash = EmailVerificationTokenUtil.hash(tokenRaw);
+        emailVerificationTokenRepository.save(EmailVerificationToken.builder()
+            .tokenHash(tokenHash)
+            .expiresAt(Instant.now(clock).plus(15, ChronoUnit.MINUTES))
+            .user(savedUser)
+            .build());
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/register/verify-email")
+            .contentType(MediaType.APPLICATION_JSON_VALUE)
+            .content("""
+                {"token": "raw-email-verification-token"}
+                """))
+            .andExpect(MockMvcResultMatchers.status().isOk());
+
+        User user = userRepository.findByEmail("new@email.com").orElseThrow();
+        assertThat(user.isEmailVerified()).isTrue();
+        assertThat(emailVerificationTokenRepository.count()).isZero();
+    }
+
+    @Test
+    void verifyEmail_returnsExpiredErrorAndChangesNothing_whenTokenIsExpired() throws Exception {
+        User savedUser = userRepository.save(User.builder()
+            .email("new@email.com")
+            .passwordHash(passwordEncoder.encode("raw-password"))
+            .build());
+        String tokenRaw = "raw-email-verification-token";
+        String tokenHash = EmailVerificationTokenUtil.hash(tokenRaw);
+        emailVerificationTokenRepository.save(EmailVerificationToken.builder()
+            .tokenHash(tokenHash)
+            .expiresAt(Instant.now(clock).minus(1, ChronoUnit.MINUTES))
+            .user(savedUser)
+            .build());
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/register/verify-email")
+            .contentType(MediaType.APPLICATION_JSON_VALUE)
+            .content("""
+                {"token": "raw-email-verification-token"}
+                """))
+            .andExpect(MockMvcResultMatchers.status().isBadRequest())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("token"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("EXPIRED"));
+
+        User user = userRepository.findByEmail("new@email.com").orElseThrow();
+        assertThat(user.isEmailVerified()).isFalse();
+        assertThat(emailVerificationTokenRepository.count()).isOne();
+    }
+
+    @Test
+    void verifyEmail_changesNothing_whenDeletingTokensFails() throws Exception {
+        doThrow(new RuntimeException()).when(emailVerificationTokenRepository).deleteAllByUserId(anyLong());
+        User savedUser = userRepository.save(User.builder()
+            .email("new@email.com")
+            .passwordHash(passwordEncoder.encode("raw-password"))
+            .build());
+        String tokenRaw = "raw-email-verification-token";
+        String tokenHash = EmailVerificationTokenUtil.hash(tokenRaw);
+        emailVerificationTokenRepository.save(EmailVerificationToken.builder()
+            .tokenHash(tokenHash)
+            .expiresAt(Instant.now(clock).plus(15, ChronoUnit.MINUTES))
+            .user(savedUser)
+            .build());
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/register/verify-email")
+            .contentType(MediaType.APPLICATION_JSON_VALUE)
+            .content("""
+                {"token": "raw-email-verification-token"}
+                """))
+            .andExpect(MockMvcResultMatchers.status().isInternalServerError());
+
+        User user = userRepository.findByEmail("new@email.com").orElseThrow();
+        assertThat(user.isEmailVerified()).isFalse();
+        assertThat(emailVerificationTokenRepository.count()).isOne();
     }
 }
