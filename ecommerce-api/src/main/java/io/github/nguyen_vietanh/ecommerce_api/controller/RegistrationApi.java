@@ -32,5 +32,18 @@ public interface RegistrationApi {
     })
     void register(UserDto userDto);
 
+    @Operation(
+        summary = "Verify a user's email address",
+        description = """
+            Marks the user's email as verified using the token from the link in the verification email.
+
+            The token expires 15 minutes after registration and can only be used once.""",
+        requestBody = @RequestBody(content = @Content(examples = @ExampleObject("""
+            {"token": "raw-email-verification-token"}"""))))
+    @ApiResponse(responseCode = "200", description = "Email verified")
+    @ApiResponse(responseCode = "400", description = "Blank, unknown, or expired token, or malformed JSON", content = {
+        @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)),
+        @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))
+    })
     void verifyEmaill(EmailVerificationDto emailVerificationDto);
 }
