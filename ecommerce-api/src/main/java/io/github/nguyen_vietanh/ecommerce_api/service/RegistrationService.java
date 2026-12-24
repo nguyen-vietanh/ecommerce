@@ -71,7 +71,7 @@ public class RegistrationService {
             User user = emailVerificationToken.getUser();
             user.setEmailVerified(true);
             userRepository.save(user);
-            emailVerificationTokenRepository.deleteAllByUser(user);
+            emailVerificationTokenRepository.deleteAllByUserId(user.getId());
         });
     }
 }
