@@ -31,11 +31,10 @@ public class UserRepositoryTests {
 
     @Test
     void existsByEmail_returnsTrue_whenEmailExists() {
-        User user = User.builder()
+        userRepository.save(User.builder()
             .email("new@email.com")
             .passwordHash("hashed-password")
-            .build();
-        userRepository.save(user);
+            .build());
 
         boolean actualResult = userRepository.existsByEmail("new@email.com");
 
@@ -44,22 +43,20 @@ public class UserRepositoryTests {
 
     @Test
     void existsByEmail_returnsFalse_whenEmailDoesNotExist() {
-        User user = User.builder()
+        userRepository.save(User.builder()
             .email("other@email.com")
             .passwordHash("hashed-password")
-            .build();
-        userRepository.save(user);
+            .build());
         boolean actualResult = userRepository.existsByEmail("new@email.com");
         assertThat(actualResult).isFalse();
     }
 
     @Test
     void existsByEmail_returnsFalse_whenEmailDiffersOnlyInCase() {
-        User user = User.builder()
+        userRepository.save(User.builder()
             .email("new@email.com")
             .passwordHash("hashed-password")
-            .build();
-        userRepository.save(user);
+            .build());
 
         boolean actualResult = userRepository.existsByEmail("New@email.com");
 
@@ -67,16 +64,15 @@ public class UserRepositoryTests {
     }
 
     @Test
-    void saveAndFlush_throwsDataIntegrityViolationException_whenEmailAlreadyExists() {
-        User user = User.builder()
+    void saveAndFlush_throwsDataIntegrityViolationException_whenEmailAlreadyExists() { 
+        userRepository.saveAndFlush(User.builder()
             .email("new@email.com")
             .passwordHash("hashed-password")
-            .build();
-        userRepository.saveAndFlush(user);
-        User otherUser = User.builder()
+            .build());
+
+        assertThrows(DataIntegrityViolationException.class, () -> userRepository.saveAndFlush(User.builder()
             .email("new@email.com")
             .passwordHash("hashed-password")
-            .build();
-        assertThrows(DataIntegrityViolationException.class, () -> userRepository.saveAndFlush(otherUser));
+            .build()));
     }
 }
