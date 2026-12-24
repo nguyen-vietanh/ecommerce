@@ -3,6 +3,7 @@ package io.github.nguyen_vietanh.ecommerce_api.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import io.github.nguyen_vietanh.ecommerce_api.config.SecurityConfig;
+import io.github.nguyen_vietanh.ecommerce_api.dto.EmailVerificationDto;
 import io.github.nguyen_vietanh.ecommerce_api.dto.UserDto;
 import io.github.nguyen_vietanh.ecommerce_api.exception.AppException;
 import io.github.nguyen_vietanh.ecommerce_api.exception.ErrorCode;
@@ -151,7 +153,6 @@ public class RegistrationControllerTests {
         verify(registrationService, never()).register(any(UserDto.class));
     }
 
-
     @Test
     void register_returnsErrorResponse_whenServiceThrowsAppException() throws Exception {
         doThrow(AppException.field("email", ErrorCode.ALREADY_EXISTS, "email already exists"))
@@ -178,5 +179,80 @@ public class RegistrationControllerTests {
                 """))
             .andExpect(MockMvcResultMatchers.status().isInternalServerError())
             .andExpect(MockMvcResultMatchers.content().string(""));
+    }
+
+    @Test
+    void verifyEmail_passesTokenToService_whenTokenIsNotBlank() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/register/verify-email")
+            .contentType(MediaType.APPLICATION_JSON_VALUE)
+            .content("""
+                {"token": "raw-email-verification-token"}
+                """))
+            .andExpect(MockMvcResultMatchers.status().isOk());
+
+        verify(registrationService, times(1)).verifyEmail(new EmailVerificationDto("raw-email-verification-token"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", " " })
+    void verifyEmail_returnsNotBlankError_whenTokenIsBlank(String token) throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/register/verify-email")
+            .contentType(MediaType.APPLICATION_JSON_VALUE)
+            .content("""
+                {"token": "%s"}
+                """.formatted(token)))
+            .andExpect(MockMvcResultMatchers.status().isBadRequest())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("token"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("NOT_BLANK"));
+
+        verify(registrationService, times(0)).verifyEmail(any());
+    }
+
+    @Test
+    void verifyEmail_returnsNotBlankError_whenTokenIsNull() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/register/verify-email")
+            .contentType(MediaType.APPLICATION_JSON_VALUE)
+            .content("""
+                {"token": null}
+                """))
+            .andExpect(MockMvcResultMatchers.status().isBadRequest())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("token"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("NOT_BLANK"));
+
+        verify(registrationService, times(0)).verifyEmail(any());
+    }
+
+    @Test
+    void verifyEmail_returnsNotFoundError_whenTokenDoesNotExist() throws Exception {
+        doThrow(AppException.field("token", ErrorCode.NOT_FOUND, "email verification token not found"))
+            .when(registrationService).verifyEmail(any(EmailVerificationDto.class));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/register/verify-email")
+            .contentType(MediaType.APPLICATION_JSON_VALUE)
+            .content("""
+                {"token": "raw-email-verification-token"}
+                """))
+            .andExpect(MockMvcResultMatchers.status().isBadRequest())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("token"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("NOT_FOUND"));
+    }
+
+    @Test
+    void verifyEmail() throws Exception {
+        doThrow(AppException.field("token", ErrorCode.EXPIRED, "email verification token expired"))
+            .when(registrationService).verifyEmail(any(EmailVerificationDto.class));
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/register/verify-email")
+            .contentType(MediaType.APPLICATION_JSON_VALUE)
+            .content("""
+                {"token": "raw-email-verification-token"}
+                """))
+            .andExpect(MockMvcResultMatchers.status().isBadRequest())
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("token"))
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("EXPIRED"));
     }
 }
