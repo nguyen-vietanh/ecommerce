@@ -9,7 +9,9 @@ public enum ErrorCode {
     INVALID_FORMAT,
     INVALID_LENGTH,
     INVALID_VALUE,
-    ALREADY_EXISTS;
+    ALREADY_EXISTS,
+    NOT_FOUND,
+    EXPIRED;
 
     private static final Map<String, ErrorCode> BY_CONSTRAINT = Map.of(
         "NotNull", NOT_NULL,

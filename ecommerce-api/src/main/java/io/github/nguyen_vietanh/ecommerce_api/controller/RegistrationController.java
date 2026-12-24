@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.github.nguyen_vietanh.ecommerce_api.dto.EmailVerificationDto;
 import io.github.nguyen_vietanh.ecommerce_api.dto.UserDto;
 import io.github.nguyen_vietanh.ecommerce_api.service.RegistrationService;
 import jakarta.validation.Valid;
@@ -28,5 +29,12 @@ public class RegistrationController implements RegistrationApi {
     @ResponseStatus(HttpStatus.CREATED)
     public void register(@Valid @RequestBody UserDto userDto) {
         registrationService.register(userDto);
+    }
+
+    @Override
+    @PostMapping(path = "/verify-email", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public void verifyEmaill(@RequestBody EmailVerificationDto emailVerificationDto) {
+        registrationService.verifyEmail(emailVerificationDto);
     }
 }
