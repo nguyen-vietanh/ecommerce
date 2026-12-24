@@ -9,6 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import io.github.nguyen_vietanh.ecommerce_api.dto.EmailVerificationDto;
 import io.github.nguyen_vietanh.ecommerce_api.dto.UserDto;
 import io.github.nguyen_vietanh.ecommerce_api.entity.EmailVerificationToken;
 import io.github.nguyen_vietanh.ecommerce_api.entity.User;
@@ -55,6 +56,22 @@ public class RegistrationService {
                 .build());
 
             applicationEventPublisher.publishEvent(new UserRegistrationEvent(user.getEmail(), rawEmailVerificationToken));
+        });
+    }
+
+    public void verifyEmail(EmailVerificationDto emailVerificationDto) {
+        String tokenHash = EmailVerificationTokenUtil.hash(emailVerificationDto.token());
+        EmailVerificationToken emailVerificationToken = emailVerificationTokenRepository.findByTokenHash(tokenHash)
+            .orElseThrow(() -> AppException.field("token", ErrorCode.NOT_FOUND, "email verification token not found"));
+        if (emailVerificationToken.getExpiresAt().isBefore(Instant.now(clock))) {
+            throw AppException.field("token", ErrorCode.EXPIRED, "email verification token expired");
+        }
+
+        transactionTemplate.executeWithoutResult(transactionStatus -> {
+            User user = emailVerificationToken.getUser();
+            user.setEmailVerified(true);
+            userRepository.save(user);
+            emailVerificationTokenRepository.deleteAllByUser(user);
         });
     }
 }

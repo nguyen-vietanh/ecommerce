@@ -3,6 +3,7 @@ package io.github.nguyen_vietanh.ecommerce_api.controller;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 
+import io.github.nguyen_vietanh.ecommerce_api.dto.EmailVerificationDto;
 import io.github.nguyen_vietanh.ecommerce_api.dto.ErrorResponse;
 import io.github.nguyen_vietanh.ecommerce_api.dto.UserDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,4 +31,6 @@ public interface RegistrationApi {
         @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))
     })
     void register(UserDto userDto);
+
+    void verifyEmaill(EmailVerificationDto emailVerificationDto);
 }
