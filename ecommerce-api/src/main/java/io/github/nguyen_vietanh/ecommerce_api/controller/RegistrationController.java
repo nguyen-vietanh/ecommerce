@@ -34,7 +34,7 @@ public class RegistrationController implements RegistrationApi {
     @Override
     @PostMapping(path = "/verify-email", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.OK)
-    public void verifyEmaill(@RequestBody EmailVerificationDto emailVerificationDto) {
+    public void verifyEmaill(@Valid @RequestBody EmailVerificationDto emailVerificationDto) {
         registrationService.verifyEmail(emailVerificationDto);
     }
 }
