@@ -41,7 +41,7 @@ import io.github.nguyen_vietanh.ecommerce_api.repository.UserRepository;
 import io.github.nguyen_vietanh.ecommerce_api.service.EmailService;
 import io.github.nguyen_vietanh.ecommerce_api.util.OpaqueTokenUtil;
 
-@SpringBootTest(properties = "resend.api-key=test-resend-api-key") // start Spring Boot application with all default beans and custom beans
+@SpringBootTest // start Spring Boot application with all default beans and custom beans
 @AutoConfigureMockMvc // tell Spring Boot to create a MockMvc bean and put it into IoC container for DI
 @Testcontainers
 public class RegistrationIntegrationTests {
