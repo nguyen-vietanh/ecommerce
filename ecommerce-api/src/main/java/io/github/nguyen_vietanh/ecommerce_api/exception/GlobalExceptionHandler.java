@@ -6,6 +6,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
@@ -68,6 +71,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             .getAttributes()
             .get(FIELDS_ATTRIBUTE);
         return fields instanceof String[] names ? List.of(names) : List.of();
+    }
+
+    @ExceptionHandler(exception = { BadCredentialsException.class, DisabledException.class })
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public void handleAuthenticationFailure(AuthenticationException authenticationException) {
+        log.error("authentication exception", authenticationException);
     }
 
     @ExceptionHandler(exception = { Exception.class })
