@@ -11,7 +11,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class EmailVerificationTokenUtil {
+public final class OpaqueTokenUtil {
 
     public static String generateRawToken() {
         byte[] bytes = new byte[32];

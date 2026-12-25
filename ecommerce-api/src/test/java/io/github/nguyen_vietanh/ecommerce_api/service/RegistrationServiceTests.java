@@ -36,7 +36,7 @@ import io.github.nguyen_vietanh.ecommerce_api.exception.AppException;
 import io.github.nguyen_vietanh.ecommerce_api.exception.ErrorCode;
 import io.github.nguyen_vietanh.ecommerce_api.repository.EmailVerificationTokenRepository;
 import io.github.nguyen_vietanh.ecommerce_api.repository.UserRepository;
-import io.github.nguyen_vietanh.ecommerce_api.util.EmailVerificationTokenUtil;
+import io.github.nguyen_vietanh.ecommerce_api.util.OpaqueTokenUtil;
 
 @ExtendWith(MockitoExtension.class)
 public class RegistrationServiceTests {
@@ -182,7 +182,7 @@ public class RegistrationServiceTests {
         EmailVerificationToken capturedEvToken = evTokenArgumentCaptor.getValue();
         verify(applicationEventPublisher).publishEvent(urEventArgumentCaptor.capture());
         UserRegistrationEvent capturedUserRegistrationEvent = urEventArgumentCaptor.getValue();
-        assertThat(EmailVerificationTokenUtil.hash(capturedUserRegistrationEvent.emailVerificationToken()))
+        assertThat(OpaqueTokenUtil.hash(capturedUserRegistrationEvent.emailVerificationToken()))
             .isEqualTo(capturedEvToken.getTokenHash());
     }
 
@@ -215,7 +215,7 @@ public class RegistrationServiceTests {
     @Test
     void verifyEmail_throwsNotFoundError_whenEmailVerificationTokenNotFound() {
         EmailVerificationDto emailVerificationDto = new EmailVerificationDto("raw-email-verification-token");
-        String tokenHash = EmailVerificationTokenUtil.hash(emailVerificationDto.token());
+        String tokenHash = OpaqueTokenUtil.hash(emailVerificationDto.token());
         when(emailVerificationTokenRepository.findByTokenHash(tokenHash)).thenReturn(Optional.empty());
 
         AppException appException = catchThrowableOfType(AppException.class, () -> registrationService.verifyEmail(emailVerificationDto));
@@ -231,7 +231,7 @@ public class RegistrationServiceTests {
     @Test
     void verifyEmail_throwsExpiredError_whenEmailVerificationTokenExpired() {
         EmailVerificationDto emailVerificationDto = new EmailVerificationDto("raw-email-verification-token");
-        String tokenHash = EmailVerificationTokenUtil.hash(emailVerificationDto.token());
+        String tokenHash = OpaqueTokenUtil.hash(emailVerificationDto.token());
         EmailVerificationToken emailVerificationToken = EmailVerificationToken.builder()
             .expiresAt(Instant.now(CLOCK).minusSeconds(1))
             .build();
@@ -250,7 +250,7 @@ public class RegistrationServiceTests {
     @Test
     void verifyEmail_verifiesUserAndDeletesTokens_whenEmailVerificationTokenNotExpired() {
         EmailVerificationDto emailVerificationDto = new EmailVerificationDto("raw-email-verification-token");
-        String tokenHash = EmailVerificationTokenUtil.hash(emailVerificationDto.token());
+        String tokenHash = OpaqueTokenUtil.hash(emailVerificationDto.token());
         User user = User.builder().email("new@email.com").build();
         ReflectionTestUtils.setField(user, "id", 1L);
         EmailVerificationToken emailVerificationToken = EmailVerificationToken.builder()

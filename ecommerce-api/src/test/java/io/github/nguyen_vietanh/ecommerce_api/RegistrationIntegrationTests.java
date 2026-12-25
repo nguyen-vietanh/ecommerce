@@ -39,7 +39,7 @@ import io.github.nguyen_vietanh.ecommerce_api.entity.User;
 import io.github.nguyen_vietanh.ecommerce_api.repository.EmailVerificationTokenRepository;
 import io.github.nguyen_vietanh.ecommerce_api.repository.UserRepository;
 import io.github.nguyen_vietanh.ecommerce_api.service.EmailService;
-import io.github.nguyen_vietanh.ecommerce_api.util.EmailVerificationTokenUtil;
+import io.github.nguyen_vietanh.ecommerce_api.util.OpaqueTokenUtil;
 
 @SpringBootTest(properties = "resend.api-key=test-resend-api-key") // start Spring Boot application with all default beans and custom beans
 @AutoConfigureMockMvc // tell Spring Boot to create a MockMvc bean and put it into IoC container for DI
@@ -96,7 +96,7 @@ public class RegistrationIntegrationTests {
             .send(eq("new@email.com"), eq("email-verification-1"), emailTemplateVariablesCaptor.capture());
         String emailVerificationUrl = (String) emailTemplateVariablesCaptor.getValue().get("EMAIL_VERIFICATION_URL");
         String rawEmailVerificationToken = emailVerificationUrl.split("token=")[1];
-        assertThat(EmailVerificationTokenUtil.hash(rawEmailVerificationToken))
+        assertThat(OpaqueTokenUtil.hash(rawEmailVerificationToken))
             .isEqualTo(emailVerificationToken.getTokenHash());
     }
 
@@ -145,7 +145,7 @@ public class RegistrationIntegrationTests {
             .passwordHash(passwordEncoder.encode("raw-password"))
             .build());
         String tokenRaw = "raw-email-verification-token";
-        String tokenHash = EmailVerificationTokenUtil.hash(tokenRaw);
+        String tokenHash = OpaqueTokenUtil.hash(tokenRaw);
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
             .tokenHash(tokenHash)
             .expiresAt(Instant.now(clock).plus(15, ChronoUnit.MINUTES))
@@ -171,7 +171,7 @@ public class RegistrationIntegrationTests {
             .passwordHash(passwordEncoder.encode("raw-password"))
             .build());
         String tokenRaw = "raw-email-verification-token";
-        String tokenHash = EmailVerificationTokenUtil.hash(tokenRaw);
+        String tokenHash = OpaqueTokenUtil.hash(tokenRaw);
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
             .tokenHash(tokenHash)
             .expiresAt(Instant.now(clock).minus(1, ChronoUnit.MINUTES))
@@ -201,7 +201,7 @@ public class RegistrationIntegrationTests {
             .passwordHash(passwordEncoder.encode("raw-password"))
             .build());
         String tokenRaw = "raw-email-verification-token";
-        String tokenHash = EmailVerificationTokenUtil.hash(tokenRaw);
+        String tokenHash = OpaqueTokenUtil.hash(tokenRaw);
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
             .tokenHash(tokenHash)
             .expiresAt(Instant.now(clock).plus(15, ChronoUnit.MINUTES))
