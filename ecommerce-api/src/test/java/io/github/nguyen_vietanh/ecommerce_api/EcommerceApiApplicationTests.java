@@ -7,7 +7,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-@SpringBootTest(properties = "resend.api-key=test-resend-api-key")
+@SpringBootTest
 @Testcontainers
 class EcommerceApiApplicationTests {
 
