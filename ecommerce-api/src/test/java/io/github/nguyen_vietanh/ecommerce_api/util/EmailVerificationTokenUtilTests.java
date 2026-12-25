@@ -12,7 +12,7 @@ public class EmailVerificationTokenUtilTests {
         // Arrange
         String regex = "^[A-Za-z0-9_-]{43}$";
         // Act
-        String rawToken = EmailVerificationTokenUtil.generateRawToken();
+        String rawToken = OpaqueTokenUtil.generateRawToken();
         // Assert
         // assertTrue(rawToken.matches(regex)); // JUnit 5 API
         assertThat(rawToken).matches(regex); // AssertJ Fluent API
@@ -20,8 +20,8 @@ public class EmailVerificationTokenUtilTests {
 
     @Test
     public void generateRawToken_returnsDifferentTokens_onEachCall() {
-        assertThat(EmailVerificationTokenUtil.generateRawToken())
-            .isNotEqualTo(EmailVerificationTokenUtil.generateRawToken());
+        assertThat(OpaqueTokenUtil.generateRawToken())
+            .isNotEqualTo(OpaqueTokenUtil.generateRawToken());
     }
 
     @Test
@@ -29,7 +29,7 @@ public class EmailVerificationTokenUtilTests {
         String rawToken = "abc";
         String regex = "^[0-9a-f]{64}$";
 
-        String hashedToken = EmailVerificationTokenUtil.hash(rawToken);
+        String hashedToken = OpaqueTokenUtil.hash(rawToken);
 
         assertThat(hashedToken).matches(regex);
     }
@@ -38,14 +38,14 @@ public class EmailVerificationTokenUtilTests {
     public void hash_returnsSameOutput_forSameInput() {
         String rawToken = "abc";
 
-        assertThat(EmailVerificationTokenUtil.hash(rawToken))
-            .isEqualTo(EmailVerificationTokenUtil.hash(rawToken));
+        assertThat(OpaqueTokenUtil.hash(rawToken))
+            .isEqualTo(OpaqueTokenUtil.hash(rawToken));
     }
 
     @Test
     public void hash_returnsDifferentOutputs_forDifferentInputs() {
-        assertThat(EmailVerificationTokenUtil.hash("abc"))
-            .isNotEqualTo(EmailVerificationTokenUtil.hash("abd"));
+        assertThat(OpaqueTokenUtil.hash("abc"))
+            .isNotEqualTo(OpaqueTokenUtil.hash("abd"));
     }
 
     /**
@@ -54,7 +54,7 @@ public class EmailVerificationTokenUtilTests {
      * */ 
     @Test
     void hash_returnsKnownSha256Digest_forKnownInput() {
-        assertThat(EmailVerificationTokenUtil.hash("abc"))
+        assertThat(OpaqueTokenUtil.hash("abc"))
             .isEqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
     }
 }

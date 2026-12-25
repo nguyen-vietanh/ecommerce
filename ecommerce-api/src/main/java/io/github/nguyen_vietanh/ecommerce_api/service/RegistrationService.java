@@ -18,7 +18,7 @@ import io.github.nguyen_vietanh.ecommerce_api.exception.AppException;
 import io.github.nguyen_vietanh.ecommerce_api.exception.ErrorCode;
 import io.github.nguyen_vietanh.ecommerce_api.repository.EmailVerificationTokenRepository;
 import io.github.nguyen_vietanh.ecommerce_api.repository.UserRepository;
-import io.github.nguyen_vietanh.ecommerce_api.util.EmailVerificationTokenUtil;
+import io.github.nguyen_vietanh.ecommerce_api.util.OpaqueTokenUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -48,9 +48,9 @@ public class RegistrationService {
                 .passwordHash(passwordHash)
                 .build());
 
-            String rawEmailVerificationToken = EmailVerificationTokenUtil.generateRawToken();
+            String rawEmailVerificationToken = OpaqueTokenUtil.generateRawToken();
             emailVerificationTokenRepository.save(EmailVerificationToken.builder()
-                .tokenHash(EmailVerificationTokenUtil.hash(rawEmailVerificationToken))
+                .tokenHash(OpaqueTokenUtil.hash(rawEmailVerificationToken))
                 .expiresAt(Instant.now(clock).plus(15, ChronoUnit.MINUTES))
                 .user(user)
                 .build());
@@ -60,7 +60,7 @@ public class RegistrationService {
     }
 
     public void verifyEmail(EmailVerificationDto emailVerificationDto) {
-        String tokenHash = EmailVerificationTokenUtil.hash(emailVerificationDto.token());
+        String tokenHash = OpaqueTokenUtil.hash(emailVerificationDto.token());
         EmailVerificationToken emailVerificationToken = emailVerificationTokenRepository.findByTokenHash(tokenHash)
             .orElseThrow(() -> AppException.field("token", ErrorCode.NOT_FOUND, "email verification token not found"));
         if (emailVerificationToken.getExpiresAt().isBefore(Instant.now(clock))) {

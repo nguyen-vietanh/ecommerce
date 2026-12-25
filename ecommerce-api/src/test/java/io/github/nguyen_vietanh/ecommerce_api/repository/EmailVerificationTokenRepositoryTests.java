@@ -20,7 +20,7 @@ import io.github.nguyen_vietanh.ecommerce_api.config.ClockConfig;
 import io.github.nguyen_vietanh.ecommerce_api.config.JpaAuditingConfig;
 import io.github.nguyen_vietanh.ecommerce_api.entity.EmailVerificationToken;
 import io.github.nguyen_vietanh.ecommerce_api.entity.User;
-import io.github.nguyen_vietanh.ecommerce_api.util.EmailVerificationTokenUtil;
+import io.github.nguyen_vietanh.ecommerce_api.util.OpaqueTokenUtil;
 
 @DataJpaTest
 @Testcontainers
@@ -44,11 +44,11 @@ public class EmailVerificationTokenRepositoryTests {
             .passwordHash("hashed-password")
             .build());
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
-            .tokenHash(EmailVerificationTokenUtil.hash("raw-email-verification-token-1"))
+            .tokenHash(OpaqueTokenUtil.hash("raw-email-verification-token-1"))
             .expiresAt(Instant.parse("2026-01-01T00:15:00Z"))
             .user(savedUser)
             .build());
-        String tokenHash = EmailVerificationTokenUtil.hash("raw-email-verification-token-2");
+        String tokenHash = OpaqueTokenUtil.hash("raw-email-verification-token-2");
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
             .tokenHash(tokenHash)
             .expiresAt(Instant.parse("2026-01-01T00:15:00Z"))
@@ -68,13 +68,13 @@ public class EmailVerificationTokenRepositoryTests {
             .passwordHash("hashed-password")
             .build());
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
-            .tokenHash(EmailVerificationTokenUtil.hash("raw-email-verification-token-1"))
+            .tokenHash(OpaqueTokenUtil.hash("raw-email-verification-token-1"))
             .expiresAt(Instant.parse("2026-01-01T00:15:00Z"))
             .user(savedUser)
             .build());
 
         Optional<EmailVerificationToken> nullableEvToken = emailVerificationTokenRepository
-            .findByTokenHash(EmailVerificationTokenUtil.hash("raw-email-verification-token-2"));
+            .findByTokenHash(OpaqueTokenUtil.hash("raw-email-verification-token-2"));
 
         assertThat(nullableEvToken.isEmpty()).isTrue();
     }
@@ -86,12 +86,12 @@ public class EmailVerificationTokenRepositoryTests {
             .passwordHash("hashed-password")
             .build());
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
-            .tokenHash(EmailVerificationTokenUtil.hash("raw-email-verification-token-1"))
+            .tokenHash(OpaqueTokenUtil.hash("raw-email-verification-token-1"))
             .expiresAt(Instant.parse("2026-01-01T00:15:00Z"))
             .user(savedUser)
             .build());
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
-            .tokenHash(EmailVerificationTokenUtil.hash("raw-email-verification-token-2"))
+            .tokenHash(OpaqueTokenUtil.hash("raw-email-verification-token-2"))
             .expiresAt(Instant.parse("2026-01-01T00:15:00Z"))
             .user(savedUser)
             .build());
@@ -108,7 +108,7 @@ public class EmailVerificationTokenRepositoryTests {
             .passwordHash("hashed-password")
             .build());
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
-            .tokenHash(EmailVerificationTokenUtil.hash("raw-email-verification-token-of-user1"))
+            .tokenHash(OpaqueTokenUtil.hash("raw-email-verification-token-of-user1"))
             .expiresAt(Instant.parse("2026-01-01T00:15:00Z"))
             .user(user1)
             .build());
@@ -117,7 +117,7 @@ public class EmailVerificationTokenRepositoryTests {
             .passwordHash("hashed-password")
             .build());
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
-            .tokenHash(EmailVerificationTokenUtil.hash("raw-email-verification-token-of-user2"))
+            .tokenHash(OpaqueTokenUtil.hash("raw-email-verification-token-of-user2"))
             .expiresAt(Instant.parse("2026-01-01T00:15:00Z"))
             .user(user2)
             .build());
@@ -136,14 +136,14 @@ public class EmailVerificationTokenRepositoryTests {
             .passwordHash("hashed-password")
             .build());
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
-            .tokenHash(EmailVerificationTokenUtil.hash("raw-email-verification-token"))
+            .tokenHash(OpaqueTokenUtil.hash("raw-email-verification-token"))
             .expiresAt(Instant.parse("2026-01-01T00:15:00Z"))
             .user(savedUser)
             .build());
 
         assertThrows(DataIntegrityViolationException.class,
             () -> emailVerificationTokenRepository.saveAndFlush(EmailVerificationToken.builder()
-                .tokenHash(EmailVerificationTokenUtil.hash("raw-email-verification-token"))
+                .tokenHash(OpaqueTokenUtil.hash("raw-email-verification-token"))
                 .expiresAt(Instant.parse("2026-01-01T00:15:00Z"))
                 .user(savedUser)
                 .build()));
