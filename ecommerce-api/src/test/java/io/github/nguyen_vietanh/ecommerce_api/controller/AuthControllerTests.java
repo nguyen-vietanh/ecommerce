@@ -69,7 +69,9 @@ public class AuthControllerTests {
             .andExpect(MockMvcResultMatchers.status().isBadRequest())
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("password"))
-            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("NOT_NULL"));
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("NOT_NULL"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("access_token"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("refresh_token"));
 
         verify(authService, never()).login(any(UserDto.class));
     }
@@ -85,7 +87,9 @@ public class AuthControllerTests {
             .andExpect(MockMvcResultMatchers.status().isBadRequest())
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("password"))
-            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("INVALID_LENGTH"));
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("INVALID_LENGTH"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("access_token"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("refresh_token"));
 
         verify(authService, never()).login(any(UserDto.class));
     }
@@ -101,7 +105,9 @@ public class AuthControllerTests {
             .andExpect(MockMvcResultMatchers.status().isBadRequest())
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("password"))
-            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("INVALID_FORMAT"));
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("INVALID_FORMAT"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("access_token"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("refresh_token"));
 
         verify(authService, never()).login(any(UserDto.class));
     }
@@ -116,7 +122,9 @@ public class AuthControllerTests {
             .andExpect(MockMvcResultMatchers.status().isBadRequest())
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("email"))
-            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("NOT_BLANK"));
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("NOT_BLANK"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("access_token"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("refresh_token"));
 
         verify(authService, never()).login(any(UserDto.class));
     }
@@ -132,7 +140,9 @@ public class AuthControllerTests {
             .andExpect(MockMvcResultMatchers.status().isBadRequest())
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("email"))
-            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("NOT_BLANK"));
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("NOT_BLANK"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("access_token"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("refresh_token"));
 
         verify(authService, never()).login(any(UserDto.class));
     }
@@ -148,7 +158,9 @@ public class AuthControllerTests {
             .andExpect(MockMvcResultMatchers.status().isBadRequest())
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors.length()").value(1))
             .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].field").value("email"))
-            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("INVALID_FORMAT"));
+            .andExpect(MockMvcResultMatchers.jsonPath("$.fieldErrors[0].code").value("INVALID_FORMAT"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("access_token"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("refresh_token"));
 
         verify(authService, never()).login(any(UserDto.class));
     }
@@ -162,7 +174,9 @@ public class AuthControllerTests {
                 {"email": "new@email.com", "password": "Abcdefgh12!"}
                 """))
             .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-            .andExpect(MockMvcResultMatchers.content().string(""));
+            .andExpect(MockMvcResultMatchers.content().string(""))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("access_token"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("refresh_token"));
     }
 
     @Test
@@ -174,7 +188,9 @@ public class AuthControllerTests {
                 {"email": "new@email.com", "password": "Abcdefgh12!"}
                 """))
             .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-            .andExpect(MockMvcResultMatchers.content().string(""));
+            .andExpect(MockMvcResultMatchers.content().string(""))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("access_token"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("refresh_token"));
     }
 
     @Test
@@ -187,6 +203,8 @@ public class AuthControllerTests {
                 {"email": "new@email.com", "password": "Abcdefgh12!"}
                 """))
             .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-            .andExpect(MockMvcResultMatchers.content().string(""));
+            .andExpect(MockMvcResultMatchers.content().string(""))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("access_token"))
+            .andExpect(MockMvcResultMatchers.cookie().doesNotExist("refresh_token"));
     }
 }
