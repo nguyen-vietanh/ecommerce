@@ -13,13 +13,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-import io.github.nguyen_vietanh.ecommerce_api.config.SecurityConfig;
+import io.github.nguyen_vietanh.ecommerce_api.config.SecurityFilterChainConfig;
 import io.github.nguyen_vietanh.ecommerce_api.dto.EmailVerificationDto;
 import io.github.nguyen_vietanh.ecommerce_api.dto.UserDto;
 import io.github.nguyen_vietanh.ecommerce_api.exception.AppException;
@@ -27,14 +26,11 @@ import io.github.nguyen_vietanh.ecommerce_api.exception.ErrorCode;
 import io.github.nguyen_vietanh.ecommerce_api.service.RegistrationService;
 
 @WebMvcTest(RegistrationController.class) // start up IoC container
-@Import(SecurityConfig.class)
+@Import(SecurityFilterChainConfig.class)
 public class RegistrationControllerTests {
 
     @Autowired
     MockMvc mockMvc;
-
-    @MockitoBean
-    UserDetailsService userDetailsService;
 
     @MockitoBean
     RegistrationService registrationService;

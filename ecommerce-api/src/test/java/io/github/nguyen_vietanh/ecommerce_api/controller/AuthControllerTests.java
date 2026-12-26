@@ -15,23 +15,19 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-import io.github.nguyen_vietanh.ecommerce_api.config.SecurityConfig;
+import io.github.nguyen_vietanh.ecommerce_api.config.SecurityFilterChainConfig;
 import io.github.nguyen_vietanh.ecommerce_api.dto.TokenDto;
 import io.github.nguyen_vietanh.ecommerce_api.dto.UserDto;
 import io.github.nguyen_vietanh.ecommerce_api.service.AuthService;
 
 @WebMvcTest(AuthController.class)
-@Import(SecurityConfig.class)
+@Import(SecurityFilterChainConfig.class)
 public class AuthControllerTests {
-
-    @MockitoBean
-    UserDetailsService userDetailsService;
 
     @Autowired
     MockMvc mockMvc;

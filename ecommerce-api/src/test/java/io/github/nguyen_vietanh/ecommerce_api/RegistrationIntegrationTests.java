@@ -49,6 +49,7 @@ public class RegistrationIntegrationTests {
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18-alpine"); // static: use the same container for all test
+    
     @Autowired
     Clock clock;
 
