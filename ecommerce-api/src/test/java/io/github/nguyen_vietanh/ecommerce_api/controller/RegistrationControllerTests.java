@@ -245,7 +245,7 @@ public class RegistrationControllerTests {
     }
 
     @Test
-    void verifyEmail() throws Exception {
+    void verifyEmail_returnsExpiredError_whenTokenIsExpired() throws Exception {
         doThrow(AppException.field("token", ErrorCode.EXPIRED, "email verification token expired"))
             .when(registrationService).verifyEmail(any(EmailVerificationDto.class));
 

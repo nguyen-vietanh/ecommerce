@@ -32,7 +32,7 @@ public class AuthController implements AuthApi {
     public ResponseEntity<Void> login(@Valid @RequestBody UserDto userDto) {
         TokenDto tokenDto = authService.login(userDto);
 
-        String accessTokenCookie = ResponseCookie.from("access_token", tokenDto.refreshToken())
+        String accessTokenCookie = ResponseCookie.from("access_token", tokenDto.accessToken())
             .httpOnly(true)
             .secure(true)
             .sameSite("Strict")
